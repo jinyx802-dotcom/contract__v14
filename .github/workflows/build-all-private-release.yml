@@ -1,0 +1,34 @@
+name: build-all-private-release
+
+on:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - shell: pwsh
+        run: ./packaging/build_windows.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-single-exe
+          path: dist/*
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: chmod +x packaging/build_macos.sh && ./packaging/build_macos.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-app-dmg
+          path: |
+            dist/*
+            release/*
